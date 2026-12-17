@@ -45,29 +45,29 @@ def env(length, attack, release_pow=1.0):
 # 0) ambient pad: low detuned saw-ish drone, fades in, swells, fades out
 tt = t_(DUR)
 pad = sum(np.sin(2 * np.pi * f * tt + p) for f, p in [(55, 0), (55.4, 1), (110.2, 2), (164.8, .5)])
-pad = lowpass(pad, 400) * 0.06
+pad = lowpass(pad, 250) * 0.035
 fade = np.clip(tt / 1.5, 0, 1) * np.clip((DUR - tt) / 1.2, 0, 1)
 add(pad * fade, 0)
 
 # 1) dot pop at 0.25s: bright blip with pitch drop
 d = t_(0.18)
-blip = np.sin(2 * np.pi * (1400 - 600 * d / 0.18) * d) * np.exp(-d * 30)
-add(blip, 0.25, gain=0.35)
+blip = np.sin(2 * np.pi * (900 - 300 * d / 0.18) * d) * np.exp(-d * 30)
+add(blip, 0.25, gain=0.12)
 
 # 2) riser 0.55 -> 1.15: noise whoosh with rising filter + rising tone
 d = t_(0.95)
 noise = rng.standard_normal(len(d))
-cut = 300 + 5000 * (d / d[-1]) ** 2
+cut = 200 + 2200 * (d / d[-1]) ** 2
 riser = lowpass(noise, cut) * np.clip(d / 0.6, 0, 1) ** 2 * np.clip((0.95 - d) / 0.1, 0, 1)
 tone = np.sin(2 * np.pi * np.cumsum(200 + 900 * (d / d[-1]) ** 2) / SR) * 0.15 * (d / d[-1]) ** 2
-add(riser * 0.5 + tone, 0.4, gain=1.3)
+add(riser * 0.5 + tone * 0.5, 0.4, gain=0.45)
 
 # 3) impact when the dome settles (~1.45s): sub boom + click + noise tail
 d = t_(1.6)
 sub = np.sin(2 * np.pi * (90 * np.exp(-d * 6) + 42) * d) * np.exp(-d * 2.8)
 click = rng.standard_normal(len(d)) * np.exp(-d * 120)
 tail = lowpass(rng.standard_normal(len(d)), 1500) * np.exp(-d * 4) * 0.4
-add(sub * 0.9 + click * 0.25 + tail, 1.42, gain=0.55)
+add(sub * 0.9 + lowpass(tail, 700), 1.42, gain=0.35)
 
 # 4) fragment snaps for "urban" (same timings as the video)
 r2 = np.random.default_rng(7)
@@ -78,9 +78,9 @@ for i in range(5):
         side = 1 if (i + k) % 2 == 0 else -1
         st = 1.55 + i * 0.11 + order[k] * 0.07 + 0.3  # lands ~0.3s into its 0.38s move
         d = t_(0.07)
-        f = 2400 + 300 * ((i * 3 + k) % 4)
-        snap = (np.sin(2 * np.pi * f * d) * 0.6 + rng.standard_normal(len(d)) * 0.5) * np.exp(-d * 90)
-        add(snap, st, pan=-side * 0.5, gain=0.5)
+        f = 1400 + 150 * ((i * 3 + k) % 4)
+        snap = (np.sin(2 * np.pi * f * d) * 0.8 + rng.standard_normal(len(d)) * 0.08) * np.exp(-d * 120)
+        add(snap, st, pan=-side * 0.4, gain=0.1)
 
 # 5) scanner sweep for "company" 2.55 -> 3.45: thin airy noise panning L -> R
 d = t_(0.95)
@@ -90,7 +90,7 @@ hum = np.sin(2 * np.pi * 620 * d) * 0.25 * np.sin(np.pi * d / d[-1])
 sig = (sw * 0.6 + hum)
 pans = np.linspace(-0.8, 0.8, len(d))
 i0 = int(2.55 * SR)
-seg = sig[: n - i0] * 0.8
+seg = sig[: n - i0] * 0.22
 L[i0:i0 + len(seg)] += seg * np.cos((pans[:len(seg)] + 1) * np.pi / 4) * 1.414
 R[i0:i0 + len(seg)] += seg * np.sin((pans[:len(seg)] + 1) * np.pi / 4) * 1.414
 
@@ -99,28 +99,28 @@ d = t_(0.16)
 g = np.sign(np.sin(2 * np.pi * np.repeat(rng.uniform(150, 1800, 8), len(d) // 8 + 1)[:len(d)] * d))
 g = np.round(g * 0.5 + rng.standard_normal(len(d)) * 0.4, 1)
 g *= (np.floor(d * 60) % 2 == 0) * 0.8 + 0.2
-add(g * np.exp(-d * 8), 3.75, gain=0.45)
+add(g * np.exp(-d * 8), 3.75, gain=0.06)
 
 # 7) soft shimmer under the hold (4.0 -> 6.0)
 d = t_(2.6)
 sh = sum(np.sin(2 * np.pi * f * d) for f in (1318.5, 1760, 2093)) * np.exp(-d * 1.3)
-add(sh * 0.07 * np.clip(d / 0.05, 0, 1), 3.85)
+add(sh * 0.025 * np.clip(d / 0.05, 0, 1), 3.85)
 
 # 8) outro: reverse-swell into the blur and fade (6.0 -> 7.0)
 d = t_(0.9)
 rv = lowpass(rng.standard_normal(len(d)), 2500) * (d / d[-1]) ** 3 * np.clip((0.9 - d) / 0.05, 0, 1)
-add(rv, 5.95, gain=0.6)
+add(rv, 5.95, gain=0.18)
 
 # simple stereo reverb: convolve with decaying noise IR
 ir_t = t_(1.2)
 for ch in (L, R):
     ir = rng.standard_normal(len(ir_t)) * np.exp(-ir_t * 4.5)
     ir[0] = 0
-    wet = np.convolve(ch, ir)[:n] * 0.035
+    wet = np.convolve(ch, ir)[:n] * 0.05
     ch += wet
 
 mix = np.stack([L, R], 1)
-mix /= np.max(np.abs(mix)) / 0.89  # normalize to about -1 dBFS
+mix /= np.max(np.abs(mix)) / 0.45  # peak about -7 dBFS: discreet
 fo = np.clip((DUR - np.arange(n) / SR) / 0.25, 0, 1)
 mix *= fo[:, None]
 pcm = (mix * 32767).astype(np.int16)
