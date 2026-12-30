@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3148">
+<title>Jogos da Praia</title>
+<style>
+/* Tudo neste arquivo é local: sem fontes, imagens ou scripts externos. */
+:root{color-scheme:light;--tinta:#0b3148;--papel:#fff;--areia:#f4ead6;--mar:#00707f;--coral:#c93a22;--sol:#ffc52e;--verde:#17773f;--cinza:#5b6b75;--linha:#c9bfa8;
+ --fonte:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--areia);color:var(--tinta);font:17px/1.45 var(--fonte);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{max-width:620px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.capa h1{font-size:clamp(38px,11vw,60px);line-height:.95;font-weight:900;letter-spacing:-.035em;margin:14px 0 10px}
+.capa p{max-width:32em}
+.cangas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.canga{border:0;border-radius:6px;padding:0;text-align:left;background:var(--papel);overflow:hidden;display:flex;flex-direction:column}
+.canga i{display:block;height:64px;width:100%}
+.canga span{padding:10px 12px 12px;display:block}
+.canga b{display:block;font-size:20px;line-height:1.15}
+.canga small{font-size:15px;line-height:1.3;display:block;margin-top:3px}
+.topo{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.topo h2{font-size:26px;font-weight:900;letter-spacing:-.02em}
+.b{min-height:48px;padding:10px 18px;border-radius:6px;border:2px solid var(--tinta);background:var(--papel);font-weight:700}
+.b.forte{background:var(--tinta);color:#fff}
+.b.ok{background:var(--verde);border-color:var(--verde);color:#fff}
+.b:disabled{opacity:.45}
+.b.largo{width:100%}
+.lin{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.lin.dois>*{flex:1}
+.aviso{min-height:1.5em;font-weight:700;margin:12px 0}
+.op{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.op button{min-width:48px;min-height:48px;padding:6px 14px;border:2px solid var(--tinta);border-radius:6px;background:var(--papel);font-weight:700}
+.op button[aria-pressed=true]{background:var(--sol)}
+/* teclado e palavra */
+.tent{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:290px;margin:0 auto}
+.tent div{aspect-ratio:1;display:grid;place-items:center;font-size:27px;font-weight:800;border:2px solid var(--linha);border-radius:4px;background:var(--papel)}
+.tent .cheia{border-color:var(--tinta)}
+.c2{background:var(--verde)!important;border-color:var(--verde)!important;color:#fff}
+.c1{background:var(--sol)!important;border-color:var(--sol)!important}
+.c0{background:var(--cinza)!important;border-color:var(--cinza)!important;color:#fff}
+.tec{display:grid;gap:6px;margin-top:12px}
+.tec>div{display:flex;gap:4px;justify-content:center}
+.tec>div button{flex:1 1 0;min-width:0;max-width:52px;height:50px;padding:0;border:1px solid var(--tinta);border-radius:5px;background:var(--papel);font-weight:700}
+.tec>div button.g{flex:1.7;max-width:86px;font-size:14px}
+.tec>div button:disabled{opacity:1}
+/* forca */
+.cena{display:block;width:100%;max-height:230px;border-radius:6px;background:#cdeaf0}
+.mar{transition:transform .5s ease-out}
+.lac{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0}
+.lac span{min-width:26px;border-bottom:3px solid var(--tinta);text-align:center;font-size:26px;font-weight:800;line-height:1.3}
+.lac .erro{color:var(--coral)}
+/* memória */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px;margin:auto}
+.mem button{aspect-ratio:1;border:0;border-radius:6px;font-size:clamp(30px,10vw,46px);line-height:1;padding:0;background:repeating-linear-gradient(135deg,var(--mar) 0 9px,#0b8c9d 9px 18px)}
+.mem button.v{background:var(--papel)}
+.mem button.f{background:var(--sol)}
+.jog{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.jog span{padding:6px 12px;border-radius:6px;background:var(--papel);font-weight:700}
+.jog .vez{background:var(--tinta);color:#fff}
+/* 2048 */
+.g48{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px;background:var(--tinta);border-radius:8px;max-width:420px;margin:auto;touch-action:none;user-select:none}
+.g48 div{aspect-ratio:1;display:grid;place-items:center;border-radius:5px;font-weight:900;font-size:clamp(22px,7.5vw,34px);background:#24495e}
+.g48 .d4{font-size:clamp(18px,6vw,27px)}
+/* quiz e cartas */
+.perg{font-size:23px;font-weight:800;line-height:1.25;margin:10px 0 16px;text-wrap:balance}
+.resp{display:grid;gap:10px}
+.resp button{min-height:54px;padding:10px 14px;text-align:left;border:2px solid var(--tinta);border-radius:6px;background:var(--papel);font-weight:600}
+.resp .certa{background:var(--verde);border-color:var(--verde);color:#fff}
+.resp .ruim{background:var(--coral);border-color:var(--coral);color:#fff}
+.carta{background:var(--papel);border-radius:8px;min-height:230px;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px}
+.carta strong{font-size:clamp(28px,9vw,42px);line-height:1.1;font-weight:900;overflow-wrap:anywhere}
+.tempo{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+/* placar */
+.pl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;background:var(--papel);border-radius:6px;padding:12px;margin-bottom:10px;align-items:center}
+.pl input{width:100%;min-width:0;border:0;border-bottom:2px solid var(--linha);background:none;font-weight:700;font-size:19px;padding:6px 0;border-radius:0}
+.pl output{font-size:36px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.pl .bt{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pl .bt button{min-height:46px;padding:0;border:2px solid var(--tinta);border-radius:6px;background:var(--papel);font-weight:700}
+@media(min-width:560px){.cangas{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><noscript><h1>Abra este arquivo no Chrome</h1><p>O visualizador que você usou não roda os jogos. Volte, escolha “Abrir com” e toque em Chrome.</p></noscript></main>
+<script>
+'use strict';
+/* ---------- utilidades ---------- */
+const app=document.getElementById('app');
+function h(tag,p,...f){const e=document.createElement(tag);
+  for(const k in p||{}){const v=p[k];if(k==='on')e.onclick=v;else if(k==='html')e.innerHTML=v;else if(k in e&&k!=='style')e[k]=v;else if(v!=null&&v!==false)e.setAttribute(k,v)}
+  e.append(...f.flat().filter(x=>x!=null&&x!==false));return e}
+const sorte=n=>Math.floor(Math.random()*n);
+const emb=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=sorte(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sem=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+// Alguns celulares bloqueiam o armazenamento em arquivos locais; aí vale só enquanto a página estiver aberta.
+const memo={};
+const ler=(k,d)=>{try{const v=localStorage.getItem('praia:'+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in memo?memo[k]:d};
+const gravar=(k,v)=>{memo[k]=v;try{localStorage.setItem('praia:'+k,JSON.stringify(v))}catch(e){}};
+// Baralho: só repete um item depois que todos já saíram.
+function tirar(nome,lista){let r=ler('b:'+nome,[]).filter(i=>i<lista.length);if(!r.length)r=emb(lista.map((_,i)=>i));const i=r.pop();gravar('b:'+nome,r);return lista[i]}
+let sair=[];const aoSair=f=>sair.push(f);
+function tecla(f){const g=e=>{if(!e.target.closest?.('.topo')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)f(e)};addEventListener('keydown',g);aoSair(()=>removeEventListener('keydown',g))}
+function opcoes(rot,lista,atual,f){const d=h('div',{className:'op',role:'group','aria-label':rot});
+  lista.forEach(([v,t])=>d.append(h('button',{'aria-pressed':String(v===atual),on(){[...d.children].forEach(b=>b.setAttribute('aria-pressed',String(b===this)));f(v)}},t)));
+  return [h('strong',null,rot),d]}
+const FILAS=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
+
+/* ---------- conteúdo ---------- */
+const P5='praia areia barco peixe coral ondas navio verão canoa surfe pesca milho salsa manga limão festa samba dança conta carta livro amigo feliz tarde noite manhã nuvem vento chuva terra campo folha árvore flora fruta sabor doces bolos queijo massa arroz carne prato garfo copos mesas porta chave casal filho irmão primo jovem idade tempo hora ponte plano ideia sonho mundo lugar hotel viola piano banda disco filme cenas palco teatro jogos bolas vidro papel tinta verde preto cinza claro forte fraco longo curto largo justo certo exato igual nobre calma pausa risos beijo abraço corpo braço perna dedos rosto olhos nariz boca pente roupa calça blusa saia meias bolsa lenço tigre zebra cobra gatos porco cabra pomba pinto lagoa serra morro trigo feira praça museu igual motor pneus trens avião pista radar lente fogão balde barra pedra ferro prata cobre ouro sinal ritmo verso poema letra texto lápis turma aluno curso prova nota atlas mapas norte leste oeste'.split(' ');
+const PALAVRAS=[...new Set(P5)].filter(p=>sem(p).length===5);
+const FORCA={
+ 'Praia':['guarda-sol','protetor solar','água de coco','castelo de areia','caranguejo','prancha de surfe','maresia','salva-vidas','cadeira de praia','frescobol','maré alta','concha','picolé','biquíni','quiosque'],
+ 'Animal':['tartaruga','golfinho','capivara','tamanduá','jacaré','papagaio','borboleta','baleia jubarte','cavalo-marinho','bicho-preguiça','tucano','ouriço','lobo-guará','girafa'],
+ 'Comida':['feijoada','brigadeiro','pão de queijo','moqueca','coxinha','tapioca','acarajé','pastel','churrasco','pamonha','farofa','açaí','bolinho de chuva','camarão'],
+ 'Lugar do Brasil':['Florianópolis','Fernando de Noronha','Pantanal','Salvador','Gramado','Porto de Galinhas','Curitiba','Amazônia','Ouro Preto','Jericoacoara','Bonito','Paraty','Manaus'],
+ 'Objeto':['ventilador','travesseiro','liquidificador','lanterna','mochila','bicicleta','relógio','geladeira','violão','escada','chuveiro','tesoura','guarda-chuva']};
+const FORCAS=Object.entries(FORCA).flatMap(([c,l])=>l.map(p=>[c,p]));
+// A primeira resposta é sempre a certa; a ordem é embaralhada na tela.
+const QUIZ=[
+['Quantos corações tem um polvo?','Três','Um','Dois','Oito'],['Qual é a capital da Austrália?','Camberra','Sydney','Melbourne','Perth'],
+['Qual é o maior oceano da Terra?','Pacífico','Atlântico','Índico','Ártico'],['Qual planeta fica mais perto do Sol?','Mercúrio','Vênus','Marte','Terra'],
+['Quem escreveu “Dom Casmurro”?','Machado de Assis','José de Alencar','Jorge Amado','Graciliano Ramos'],['Em que ano o Brasil declarou independência?','1822','1500','1889','1808'],
+['Qual estado brasileiro tem o maior litoral?','Bahia','Rio de Janeiro','Ceará','Santa Catarina'],['Qual é o menor estado do Brasil em área?','Sergipe','Alagoas','Espírito Santo','Rio de Janeiro'],
+['Quantos estados tem o Brasil, sem contar o Distrito Federal?','26','25','27','24'],['Au é o símbolo químico de qual elemento?','Ouro','Prata','Alumínio','Cobre'],
+['Qual é o maior animal do planeta?','Baleia-azul','Elefante-africano','Tubarão-baleia','Cachalote'],['Qual é a capital do Canadá?','Ottawa','Toronto','Montreal','Vancouver'],
+['O que mais influencia as marés?','A gravidade da Lua','O vento','A temperatura da água','Os terremotos'],['Fernando de Noronha pertence a qual estado?','Pernambuco','Rio Grande do Norte','Ceará','Bahia'],
+['Em que ano a Lei Áurea foi assinada?','1888','1822','1889','1850'],['Quem compôs “Garota de Ipanema”?','Tom Jobim e Vinicius de Moraes','Caetano Veloso e Gilberto Gil','Roberto e Erasmo Carlos','Chico Buarque e Edu Lobo'],
+['Quantos minutos tem um dia?','1.440','1.240','2.400','3.600'],['Quem pintou o “Abaporu”?','Tarsila do Amaral','Anita Malfatti','Candido Portinari','Di Cavalcanti'],
+['Em que ano o Brasil ganhou a primeira Copa do Mundo masculina?','1958','1950','1962','1970'],['Qual país sediou a primeira Copa do Mundo masculina?','Uruguai','Brasil','Itália','França'],
+['Entre os cavalos-marinhos, quem carrega os filhotes na bolsa?','O macho','A fêmea','Os dois','Nenhum dos dois'],['Qual cidade é chamada de “Veneza brasileira”?','Recife','Santos','Salvador','Manaus'],
+['Qual é a moeda do Japão?','Iene','Yuan','Won','Rúpia'],['Qual rio passa por Londres?','Tâmisa','Sena','Danúbio','Reno'],
+['Quantos jogadores tem cada time no vôlei de praia?','Dois','Três','Quatro','Seis'],['Qual é a raiz quadrada de 144?','12','14','11','16'],
+['Qual gás é o mais abundante no ar?','Nitrogênio','Oxigênio','Gás carbônico','Argônio'],['Jericoacoara fica em qual estado?','Ceará','Bahia','Maranhão','Alagoas'],
+['Quem escreveu “Grande Sertão: Veredas”?','Guimarães Rosa','Euclides da Cunha','Clarice Lispector','Rachel de Queiroz'],['Qual é o osso mais longo do corpo humano?','Fêmur','Tíbia','Úmero','Costela'],
+['Quantas cordas tem um violão comum?','Seis','Quatro','Cinco','Oito'],['Qual feijão é a base do acarajé?','Feijão-fradinho','Feijão-preto','Feijão-carioca','Feijão-branco'],
+['Quem proclamou a República no Brasil?','Marechal Deodoro','Dom Pedro II','Getúlio Vargas','Tiradentes'],['De que é feito o esqueleto dos tubarões?','Cartilagem','Osso','Quitina','Calcário'],
+['Em que país fica Machu Picchu?','Peru','Bolívia','México','Chile'],['Qual é a maior ilha do mundo?','Groenlândia','Madagascar','Nova Guiné','Bornéu'],
+['Qual foi a primeira capital do Brasil?','Salvador','Rio de Janeiro','São Paulo','Recife'],['Que parte do corpo falta à estrela-do-mar?','O cérebro','O estômago','A boca','Os braços'],
+['Qual instrumento tem teclas, pedais e cordas?','Piano','Acordeão','Harpa','Violino'],['Qual destes países não faz fronteira com o Brasil?','Chile','Peru','Suriname','Colômbia']];
+const MIMICA='passar protetor solar|surfar|vender picolé|pisar em areia quente|fugir de um siri|montar um guarda-sol|jogar frescobol|tirar selfie|levar um caldo|abrir um coco|dormir na rede|pescar|andar de caiaque|remar|tubarão|caranguejo|pinguim|macaco|galinha|elefante|sapo|canguru|gato bravo|bailarina|goleiro|garçom|dentista|cabeleireiro|bombeiro|maestro|astronauta|mágico|juiz de futebol|motorista de ônibus|trocar fralda|lavar louça|matar mosquito|fritar pastel|cortar cebola|escovar os dentes|perder o celular|estar com sono|espirrar|levar um choque|dirigir no trânsito|andar a cavalo|pular corda|jogar basquete|tocar bateria|tocar sanfona|dançar forró|dançar balé|pedir em casamento|assistir a filme de terror|passar roupa|empurrar um carro|montar barraca|subir escada carregando compras|soprar velinhas|procurar os óculos'.split('|');
+const IMPOSTOR={'Praia':'guarda-sol|coco|biquíni|castelo de areia|prancha|canga|picolé|siri|salva-vidas|protetor solar|boia|concha'.split('|'),'Comida':'pizza|feijoada|brigadeiro|sushi|pastel|lasanha|churrasco|pipoca|açaí|coxinha|sorvete|panqueca'.split('|'),'Lugar':'aeroporto|cinema|escola|hospital|academia|supermercado|zoológico|padaria|igreja|circo|estádio|biblioteca'.split('|'),'Animal':'cachorro|girafa|golfinho|galinha|tubarão|capivara|morcego|formiga|leão|tartaruga|papagaio|coelho'.split('|'),'Profissão':'médico|piloto|cozinheiro|professor|cantor|policial|dentista|jardineiro|fotógrafo|carteiro|ator|pedreiro'.split('|')};
+const SEGREDOS=Object.entries(IMPOSTOR).flatMap(([c,l])=>l.map(p=>[c,p]));
+
+/* ---------- Palavra ---------- */
+function avaliar(t,a){const r=Array(5).fill(0),s=[...a];[...t].forEach((c,i)=>{if(c===s[i]){r[i]=2;s[i]=null}});
+  [...t].forEach((c,i)=>{if(!r[i]){const j=s.indexOf(c);if(j>=0){r[i]=1;s[j]=null}}});return r}
+function palavra(r){
+  let j=ler('palavra',null)||nova(),dig='';
+  function nova(){const n={p:tirar('p5',PALAVRAS),t:[]};gravar('palavra',n);return n}
+  const grade=h('div',{className:'tent'}),av=h('p',{className:'aviso','aria-live':'polite'}),tec=h('div',{className:'tec'});
+  r.append(h('p',null,'Descubra a palavra de 5 letras em 6 tentativas. Digite sem acento.'),av,grade,tec);
+  const fim=()=>j.t.length===6||j.t.includes(sem(j.p));
+  function entra(k){if(fim()){if(k==='ENTER'){j=nova();dig='';des()}return}
+    if(k==='APAGA')dig=dig.slice(0,-1);
+    else if(k==='ENTER'){if(dig.length<5){av.textContent='Faltam letras.';return}j.t.push(dig);dig='';gravar('palavra',j)}
+    else if(dig.length<5)dig+=k;des()}
+  function des(){const a=sem(j.p),cor={};grade.replaceChildren();
+    for(let l=0;l<6;l++){const t=j.t[l],n=t?avaliar(t,a):null,s=t||(l===j.t.length&&!fim()?dig:'');
+      for(let c=0;c<5;c++){if(t)cor[t[c]]=Math.max(cor[t[c]]??0,n[c]);
+        grade.append(h('div',{className:n?'c'+n[c]:s[c]?'cheia':'',title:n?['não tem','em outra posição','posição certa'][n[c]]:''},s[c]||''))}}
+    tec.replaceChildren(...FILAS.map((f,i)=>h('div',null,i===2&&h('button',{className:'g',on:()=>entra('ENTER')},'Enviar'),
+      [...f].map(c=>h('button',{className:c in cor?'c'+cor[c]:'',on:()=>entra(c)},c)),i===2&&h('button',{className:'g','aria-label':'Apagar letra',on:()=>entra('APAGA')},'Apagar'))));
+    av.textContent='Verde: lugar certo. Amarelo: outro lugar.';
+    if(fim()){av.textContent=j.t.includes(a)?`Acertou! Era “${j.p}”.`:`Não deu. Era “${j.p}”.`;
+      tec.replaceChildren(h('button',{className:'b forte largo',on:()=>entra('ENTER')},'Nova palavra'))}}
+  tecla(e=>{if(e.key==='Enter'){e.preventDefault();entra('ENTER')}else if(e.key==='Backspace')entra('APAGA');else{const k=sem(e.key);if(/^[A-Z]$/.test(k))entra(k)}});des()}
+
+/* ---------- Maré (forca) ---------- */
+function mare(r){
+  let c,p,u,er;const av=h('p',{className:'aviso','aria-live':'polite'}),lac=h('div',{className:'lac'}),tec=h('div',{className:'tec'});
+  const cena=h('div',{html:`<svg class="cena" viewBox="0 0 400 200" role="img" aria-label="Castelo de areia com a maré subindo"><circle cx="338" cy="42" r="22" fill="#ffc52e"/><path d="M0 178h400v22H0z" fill="#e2c48d"/><g fill="#c99a52"><path d="M130 100h140v80H130zM112 70h44v110h-44zM244 70h44v110h-44zM112 58h10v14h-10zM129 58h10v14h-10zM146 58h10v14h-10zM244 58h10v14h-10zM261 58h10v14h-10zM278 58h10v14h-10zM164 88h14v14h-14zM193 88h14v14h-14zM222 88h14v14h-14z"/></g><path d="M184 180v-28a16 16 0 0132 0v28z" fill="#8a6229"/><path d="M200 88V34" stroke="#0b3148" stroke-width="4"/><path d="M202 35l34 11-34 11z" fill="#c93a22"/><g class="mar"><path d="M-20 200q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0v220H-20z" fill="#00707f" opacity=".88"/></g></svg>`});
+  r.append(cena,av,lac,tec);const mar=cena.querySelector('.mar');
+  function nova(){[c,p]=tirar('forca',FORCAS);u=new Set();er=0;des()}
+  const letras=()=>[...new Set(sem(p).replace(/[^A-Z]/g,''))];
+  function joga(k){if(u.has(k)||er>=6||letras().every(l=>u.has(l)))return;u.add(k);if(!letras().includes(k))er++;des()}
+  function des(){const ganhou=letras().every(l=>u.has(l)),fim=ganhou||er>=6;
+    mar.style.transform=`translateY(${-er*28}px)`;
+    av.textContent=ganhou?'Você salvou o castelo!':er>=6?'A maré levou o castelo.':`Dica: ${c}. ${6-er===1?'Só mais 1 erro':`Restam ${6-er} erros`}.`;
+    lac.replaceChildren(...p.split(' ').map(w=>h('div',{style:'display:flex;gap:5px;margin:0 8px;flex-wrap:wrap'},[...w].map(x=>{const l=sem(x),let_=/[A-Z]/.test(l),v=!let_||u.has(l);
+      return h('span',{className:!v&&fim?'erro':'',style:let_?'':'border:0;min-width:10px'},v||fim?x.toUpperCase():'\u00a0')}))));
+    tec.replaceChildren(...(fim?[h('button',{className:'b forte largo',on:nova},'Outra palavra')]:FILAS.map(f=>h('div',null,[...f].map(l=>h('button',{disabled:u.has(l),className:u.has(l)?(letras().includes(l)?'c2':'c0'):'',on:()=>joga(l)},l))))))}
+  tecla(e=>{const k=sem(e.key);if(/^[A-Z]$/.test(k))joga(k)});nova()}
+
+/* ---------- Memória ---------- */
+function memoria(r){
+  const F=[...'🦀🐠🐙🌴🥥🍉⛵🐚🐬🍦🦈🌞'];let n=ler('memJ',1),pares=8;
+  function menu(){r.replaceChildren(...opcoes('Quantas pessoas?',[1,2,3,4].map(x=>[x,String(x)]),n,v=>gravar('memJ',n=v)),...opcoes('Tamanho',[[8,'16 cartas'],[12,'24 cartas']],pares,v=>pares=v),h('button',{className:'b forte largo',on:jogo},'Começar'))}
+  function jogo(){const cartas=emb(emb(F).slice(0,pares).flatMap(x=>[x,x])),ach=new Set(),pts=Array(n).fill(0);let ab=[],vez=0,jog=0,trava=false;
+    const pl=h('div',{className:'jog','aria-live':'polite'}),g=h('div',{className:'mem'}),fim=h('div');r.replaceChildren(pl,g,fim);
+    const bs=cartas.map((_,i)=>h('button',{on:()=>vira(i)}));g.append(...bs);
+    function vira(i){if(trava||ab.includes(i)||ach.has(i))return;ab.push(i);if(ab.length===2){jog++;
+        if(cartas[ab[0]]===cartas[ab[1]]){ab.forEach(x=>ach.add(x));pts[vez]++;ab=[]}
+        else{trava=true;const t=setTimeout(()=>{ab=[];trava=false;vez=(vez+1)%n;des()},1000);aoSair(()=>clearTimeout(t))}}des()}
+    function des(){bs.forEach((b,i)=>{const v=ab.includes(i)||ach.has(i);b.textContent=v?cartas[i]:'';b.className=ach.has(i)?'f':v?'v':'';b.setAttribute('aria-label',v?cartas[i]:'Carta '+(i+1)+' virada para baixo')});
+      const acabou=ach.size===cartas.length;
+      pl.replaceChildren(...(n===1?[h('span',null,`Jogadas: ${jog}`)]:pts.map((p,i)=>h('span',{className:i===vez&&!acabou?'vez':''},`Jogador ${i+1}: ${p}`))));
+      if(acabou){const m=Math.max(...pts),g=pts.map((p,i)=>p===m?i+1:0).filter(Boolean);
+        fim.replaceChildren(h('p',{className:'aviso'},n===1?`Completou em ${jog} jogadas!`:g.length>1?`Empate entre os jogadores ${g.join(' e ')}!`:`Jogador ${g[0]} venceu!`),h('div',{className:'lin dois'},h('button',{className:'b forte',on:jogo},'De novo'),h('button',{className:'b',on:menu},'Mudar opções')))}}
+    des()}
+  menu()}
+
+/* ---------- 2048 ---------- */
+function desliza(l){const a=l.filter(Boolean),o=[];let s=0;for(let i=0;i<a.length;i++)if(a[i]===a[i+1]){o.push(a[i]*2);s+=a[i]*2;i++}else o.push(a[i]);while(o.length<4)o.push(0);return[o,s]}
+function g2048(r){
+  let e=ler('2048',null)||nova();
+  function peca(g){const v=g.map((x,i)=>x?-1:i).filter(i=>i>=0);if(v.length)g[v[sorte(v.length)]]=Math.random()<.9?2:4}
+  function nova(){const g=Array(16).fill(0);peca(g);peca(g);return{g,s:0}}
+  const linhas=d=>[0,1,2,3].map(i=>[0,1,2,3].map(j=>{const k=d==='E'||d==='C'?j:3-j;return d==='E'||d==='D'?i*4+k:k*4+i}));
+  const aplica=d=>{const g=[...e.g];let s=0;for(const ix of linhas(d)){const[o,p]=desliza(ix.map(i=>e.g[i]));s+=p;ix.forEach((i,n)=>g[i]=o[n])}return{g,s:e.s+s,m:g.some((x,i)=>x!==e.g[i])}};
+  const pl=h('div',{className:'jog'}),t=h('div',{className:'g48',tabIndex:0,'aria-label':'Tabuleiro'}),av=h('p',{className:'aviso','aria-live':'polite'});
+  let certeza=false;const nb=h('button',{className:'b largo',on(){const fim=!'EDCB'.split('').some(d=>aplica(d).m);if(!fim&&!certeza){certeza=true;nb.textContent='Toque de novo para recomeçar';return}e=nova();des()}});
+  r.append(h('p',{style:'margin-bottom:12px'},'Arraste o dedo ou use as setas. Peças iguais se somam. Chegue a 2048.'),pl,t,av,nb);
+  function move(d){const n=aplica(d);if(!n.m)return;peca(n.g);e={g:n.g,s:n.s};des()}
+  const cor={2:'#fff',4:'#fdf0cf',8:'#ffe08a',16:'#ffc52e',32:'#ffa24d',64:'#ff8061',128:'#8fe0d8',256:'#4cc5c4',512:'#00707f',1024:'#17773f',2048:'#c93a22'};
+  function des(){certeza=false;gravar('2048',e);const rec=Math.max(ler('rec48',0),e.s);gravar('rec48',rec);
+    pl.replaceChildren(h('span',null,'Pontos: '+e.s),h('span',null,'Recorde: '+rec));
+    t.replaceChildren(...e.g.map(v=>h('div',{className:v>999?'d4':'',style:v?`background:${cor[v]||'#6b2a86'};color:${v>=512?'#fff':'#0b3148'}`:''},v||'')));
+    const fim=!'EDCB'.split('').some(d=>aplica(d).m);nb.textContent=fim?'Jogar de novo':'Recomeçar';nb.className='b largo'+(fim?' forte':'');
+    av.textContent=fim?'Fim de jogo: não há mais movimentos.':Math.max(...e.g)>=2048?'Você chegou a 2048! Pode continuar.':''}
+  let x,y;t.onpointerdown=v=>{x=v.clientX;y=v.clientY;try{t.setPointerCapture(v.pointerId)}catch(_){}};t.onpointercancel=()=>x=null;
+  t.onpointerup=v=>{if(x==null)return;const a=v.clientX-x,b=v.clientY-y;x=null;if(Math.max(Math.abs(a),Math.abs(b))<24)return;move(Math.abs(a)>Math.abs(b)?(a<0?'E':'D'):(b<0?'C':'B'))};
+  tecla(v=>{const d={ArrowLeft:'E',ArrowRight:'D',ArrowUp:'C',ArrowDown:'B'}[v.key];if(d){v.preventDefault();move(d)}});des()}
+
+/* ---------- Quiz ---------- */
+function quiz(r){let q=0,ac=0;
+  function prox(){if(q===10){r.replaceChildren(h('div',{className:'carta'},h('strong',null,`${ac} de 10`),h('p',null,ac>=8?'Mandou muito bem!':ac>=5?'Bom resultado!':'Na próxima vai!')),h('div',{className:'lin'},h('button',{className:'b forte largo',on(){q=ac=0;prox()}},'Mais 10 perguntas')));return}
+    q++;const[p,...o]=tirar('quiz',QUIZ),certa=o[0],pe=h('div',{className:'lin','aria-live':'polite'});let ok=false;
+    const bs=emb(o).map(x=>h('button',{on(){if(ok)return;ok=true;const bom=x===certa;if(bom)ac++;bs.forEach(b=>{if(b.textContent===certa)b.className='certa'});if(!bom)this.className='ruim';
+      pe.append(h('strong',null,bom?'Certo!':`Era: ${certa}.`),h('button',{className:'b forte largo',on:prox},q===10?'Ver resultado':'Próxima'))}},x));
+    r.replaceChildren(h('p',null,`Pergunta ${q} de 10. Acertos: ${ac}`),h('p',{className:'perg'},p),h('div',{className:'resp'},bs),pe)}
+  prox()}
+
+/* ---------- Mímica ---------- */
+function mimica(r){const pts=[0,0];let vez=0,seg=60;
+  const pl=()=>h('div',{className:'jog'},pts.map((p,i)=>h('span',{className:i===vez?'vez':''},`Time ${i+1}: ${p}`)));
+  function pre(msg){r.replaceChildren(pl(),h('div',{className:'carta'},msg&&h('p',null,msg),h('strong',null,`Vez do Time ${vez+1}`),h('p',null,'Quem faz a mímica segura o celular. Não vale falar nem fazer som.')),
+    h('div',{style:'margin-top:16px'},...opcoes('Tempo da rodada',[[30,'30 s'],[60,'60 s'],[90,'90 s']],seg,v=>seg=v)),h('button',{className:'b forte largo',on:roda},'Começar'))}
+  function roda(){const fim=Date.now()+seg*1000;let f=0;const te=h('div',{className:'tempo'},seg),w=h('strong');const troca=()=>w.textContent=tirar('mimica',MIMICA);troca();
+    const acaba=()=>{clearInterval(t);pts[vez]+=f;const m=`Tempo! O Time ${vez+1} fez ${f} ${f===1?'ponto':'pontos'}.`;vez=1-vez;if(navigator.vibrate)navigator.vibrate(400);pre(m)};
+    const t=setInterval(()=>{const s=Math.ceil((fim-Date.now())/1000);if(s<=0)acaba();else te.textContent=s},200);aoSair(()=>clearInterval(t));
+    const ct=h('p',null,'Acertos: 0');
+    r.replaceChildren(te,h('div',{className:'carta',style:'margin-top:12px'},w),h('div',{className:'lin dois'},h('button',{className:'b',on:troca},'Pular'),h('button',{className:'b ok',on(){f++;ct.textContent='Acertos: '+f;troca()}},'Acertaram')),ct)}
+  pre()}
+
+/* ---------- Impostor ---------- */
+function impostor(r){let n=ler('impJ',4);
+  function menu(){r.replaceChildren(h('p',{style:'margin-bottom:16px'},'Todos veem a mesma palavra, menos o impostor. Cada um dá uma dica curta; depois o grupo vota em quem está blefando.'),...opcoes('Quantas pessoas?',[3,4,5,6,7,8,9,10].map(x=>[x,String(x)]),n,v=>gravar('impJ',n=v)),h('button',{className:'b forte largo',on:jogo},'Começar'))}
+  function jogo(){const[c,p]=tirar('imp',SEGREDOS),imp=sorte(n),com=sorte(n)+1;let i=0;
+    const bt=(t,f)=>h('div',{className:'lin'},h('button',{className:'b forte largo',on:f},t));
+    function passa(){if(i===n){r.replaceChildren(h('div',{className:'carta'},h('p',null,`Categoria: ${c}`),h('strong',null,`O jogador ${com} começa`),h('p',null,'Deem duas voltas de dicas e votem. Se for pego, o impostor ainda ganha se adivinhar a palavra.')),bt('Revelar o impostor',fim));return}
+      r.replaceChildren(h('div',{className:'carta'},h('p',null,'Passe o celular para o'),h('strong',null,`Jogador ${i+1}`)),bt('Ver minha carta',ve))}
+    function ve(){r.replaceChildren(h('div',{className:'carta'},h('p',null,`Categoria: ${c}`),h('strong',null,i===imp?'Você é o impostor':p),h('p',null,i===imp?'Disfarce e tente descobrir a palavra.':'Não entregue a palavra na dica.')),bt('Esconder',()=>{i++;passa()}))}
+    function fim(){r.replaceChildren(h('div',{className:'carta'},h('p',null,'O impostor era o'),h('strong',null,`Jogador ${imp+1}`),h('p',null,`A palavra era “${p}”.`)),h('div',{className:'lin dois'},h('button',{className:'b forte',on:jogo},'Nova rodada'),h('button',{className:'b',on:menu},'Mudar pessoas')))}
+    passa()}
+  menu()}
+
+/* ---------- Placar ---------- */
+function placar(r){let l=ler('placar',[{n:'Jogador 1',p:0},{n:'Jogador 2',p:0}]);
+  const salva=()=>gravar('placar',l);
+  function des(){r.replaceChildren(h('p',{style:'margin-bottom:14px'},'Para truco, buraco, dominó, frescobol. Toque no nome para mudar.'),...l.map((j,i)=>{const o=h('output',null,j.p);
+      return h('div',{className:'pl'},h('input',{value:j.n,maxLength:20,'aria-label':'Nome do jogador '+(i+1),oninput(){j.n=this.value;salva()}}),o,h('div',{className:'bt'},[-1,1,5,10,100].map(v=>h('button',{'aria-label':(v>0?'Somar ':'Tirar ')+Math.abs(v)+' de '+j.n,on(){j.p+=v;o.textContent=j.p;salva()}},v>0?'+'+v:'−1'))))}),
+    h('div',{className:'lin dois'},h('button',{className:'b',disabled:l.length>=8,on(){l.push({n:'Jogador '+(l.length+1),p:0});salva();des()}},'Adicionar'),h('button',{className:'b',disabled:l.length<=1,on(){if(l.at(-1).p&&!this.dataset.c){this.dataset.c=1;this.textContent='Confirmar?';return}l.pop();salva();des()}},'Tirar último')),
+    h('button',{className:'b forte largo',on(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Toque de novo para zerar';return}l.forEach(j=>j.p=0);salva();des()}},'Zerar pontos'))}
+  des()}
+
+/* ---------- navegação ---------- */
+const li=(a,...c)=>`repeating-linear-gradient(${a},${c.map((x,i)=>`${x} ${i*12}px ${(i+1)*12}px`).join(',')})`;
+const JOGOS={
+ palavra:['Palavra','Adivinhe em 6 tentativas',palavra,li('90deg','#17773f','#ffc52e','#fff')],
+ mare:['Maré','Acerte antes que o mar leve o castelo',mare,li('0deg','#00707f','#cdeaf0')],
+ 2048:['2048','Junte as peças iguais',g2048,li('45deg','#ffc52e','#ff8061')],
+ quiz:['Quiz','40 perguntas, 10 por rodada',quiz,li('90deg','#0b3148','#0b3148','#ffc52e')],
+ memoria:['Memória','De 1 a 4 pessoas',memoria,li('135deg','#00707f','#fff')],
+ mimica:['Mímica','Dois times, contra o relógio',mimica,li('90deg','#c93a22','#fff')],
+ impostor:['Impostor','De 3 a 10 pessoas, um celular',impostor,li('45deg','#0b3148','#c93a22')],
+ placar:['Placar','Para cartas e jogos na areia',placar,li('0deg','#ffc52e','#fff','#17773f')]};
+function rota(){sair.forEach(f=>f());sair=[];const j=JOGOS[location.hash.slice(1)];scrollTo(0,0);
+  if(!j){app.replaceChildren(h('header',{className:'capa'},h('h1',null,'Jogos da Praia'),h('p',null,'Oito jogos que funcionam sem internet. Escolha um.')),h('nav',{className:'cangas'},['palavra','mare','2048','quiz','memoria','mimica','impostor','placar'].map(k=>h('button',{className:'canga',on(){location.hash=k}},h('i',{style:'background:'+JOGOS[k][3]}),h('span',null,h('b',null,JOGOS[k][0]),h('small',null,JOGOS[k][1]))))));return}
+  const r=h('section');app.replaceChildren(h('header',{className:'topo'},h('button',{className:'b',on(){location.hash=''}},'Voltar'),h('h2',null,j[0])),r);j[2](r)}
+addEventListener('hashchange',rota);rota();
+</script>
+</body>
+</html>
