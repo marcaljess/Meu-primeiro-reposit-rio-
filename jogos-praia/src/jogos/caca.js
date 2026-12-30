@@ -1,0 +1,21 @@
+/* ---------- Caça-palavras ---------- */
+function montaSopa(palavras,dif){const dirs=dif?[[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1],[-1,-1],[-1,1]]:[[1,0],[0,1],[1,1]];
+  for(;;){const g=Array(100).fill(''),ps=[];let ok=true;for(const p of [...palavras].sort((a,b)=>b.length-a.length)){const w=sem(p);let pos=null;for(let t=0;t<150&&!pos;t++){const[dx,dy]=dirs[sorte(dirs.length)],x=sorte(10),y=sorte(10),fx=x+dx*(w.length-1),fy=y+dy*(w.length-1);if(fx<0||fx>9||fy<0||fy>9)continue;const c=[...w].map((_,i)=>(y+dy*i)*10+x+dx*i);if(c.every((k,i)=>!g[k]||g[k]===w[i]))pos=c}
+      if(!pos){ok=false;break}pos.forEach((k,i)=>g[k]=w[i]);ps.push({p,c:pos})}if(ok)return{g:g.map(l=>l||'AAEEIOOURSTLMNCDPBGF'[sorte(20)]),ps}}}
+jogo('caca',{nome:'Caça-palavras',desc:'Oito temas, sempre embaralhados',cor:'#d9a7f2',salvo:()=>{const s=ler('caca');return s&&s.a.length>0&&s.a.length<s.ps.length},
+ regras:['Arraste o dedo da primeira à última letra da palavra. Se preferir, toque na primeira e depois na última.','No normal, as palavras vão para a direita, para baixo ou na diagonal. No difícil, também aparecem de trás para a frente.'],
+ jogar(r){let e=ler('caca'),rel;const COR=['#ffcb3d','#7fdcd6','#ff9d85','#a8dc7a','#8ec5ff','#f7a8cf','#ffb45c','#c9c1ff'];
+  function abre(){clearInterval(rel);let t=ler('cacT',Object.keys(TEMAS)[0]),d=ler('cacD',false);menu(r,'caca',[opcoes('Tema',Object.keys(TEMAS).map(x=>[x,x]),t,v=>gravar('cacT',t=v)),opcoes('Dificuldade',[[false,'Normal'],[true,'Difícil']],d,v=>gravar('cacD',d=v))],()=>novo(t,d))}
+  function novo(t,d){const ps=emb(TEMAS[t].split(' ').filter(p=>sem(p).length<=10)).slice(0,8);e={...montaSopa(ps,d),a:[],t:0,tm:t,d};joga()}
+  function joga(){const NS='http://www.w3.org/2000/svg',pl=h('div'),s=h('div',{className:'sopa',role:'group','aria-label':'Letras'},e.g.map(l=>h('span',null,l))),svg=document.createElementNS(NS,'svg'),ls=h('ul',{className:'achar'}),av=h('p',{className:'aviso','aria-live':'polite'}),fim=h('div');svg.setAttribute('viewBox','0 0 100 100');s.prepend(svg);r.replaceChildren(pl,s,ls,av,fim);
+    const risco=(a,b,c)=>{const l=document.createElementNS(NS,'line');[['x1',a%10*10+5],['y1',(a/10|0)*10+5],['x2',b%10*10+5],['y2',(b/10|0)*10+5],['stroke',c],['stroke-width',8.5],['stroke-linecap','round']].forEach(([k,v])=>l.setAttribute(k,v));return l};
+    let a=null,b=null,pre=null;const onde=v=>{const q=svg.getBoundingClientRect(),x=Math.floor((v.clientX-q.left)/q.width*10),y=Math.floor((v.clientY-q.top)/q.height*10);return[Math.min(9,Math.max(0,x)),Math.min(9,Math.max(0,y))]};
+    // Prende o traço à direção reta mais próxima do dedo.
+    const ajusta=([x,y])=>{const ax=a%10,ay=a/10|0;let dx=x-ax,dy=y-ay;if(!dx&&!dy)return a;const o=Math.round(Math.atan2(dy,dx)/(Math.PI/4)),sx=Math.round(Math.cos(o*Math.PI/4)),sy=Math.round(Math.sin(o*Math.PI/4));let n=Math.max(Math.abs(dx),Math.abs(dy));while(n&&(ax+sx*n<0||ax+sx*n>9||ay+sy*n<0||ay+sy*n>9))n--;return(ay+sy*n)*10+ax+sx*n};
+    const des=()=>{svg.replaceChildren(...e.a.map((i,k)=>risco(e.ps[i].c[0],e.ps[i].c.at(-1),COR[k%8])),...(a!=null?[risco(a,b,'#c9d3de')]:[]))};
+    function lista(){gravar('caca',e);pl.replaceChildren(placas([e.tm,`${e.a.length} de ${e.ps.length}`,relogio(e.t)]));ls.replaceChildren(...e.ps.map((p,i)=>h('li',{className:e.a.includes(i)?'f':''},p.p)));if(e.a.length===e.ps.length){av.textContent=`Todas em ${relogio(e.t)}!`;fim.replaceChildren(h('div',{className:'lin dois'},bt('Outra grade',()=>novo(e.tm,e.d),'forte'),bt('Mudar tema',abre)))}}
+    function tenta(){const i=e.ps.findIndex(p=>{const x=p.c[0],y=p.c.at(-1);return x===a&&y===b||x===b&&y===a});if(i>=0&&!e.a.includes(i)){e.a.push(i);lista();e.a.length===e.ps.length?festa():som.certo()}else if(a!==b)som.vira();a=b=pre=null;des()}
+    s.onpointerdown=v=>{try{s.setPointerCapture(v.pointerId)}catch(_){}const[x,y]=onde(v);if(pre!=null){a=pre;b=ajusta([x,y]);if(b!==a)return;a=b=pre=null;des();return}a=b=y*10+x;som.toque();des()};
+    s.onpointermove=v=>{if(a==null)return;const n=ajusta(onde(v));if(n!==b){b=n;des()}};s.onpointerup=()=>{if(a==null)return;if(a===b){pre=a;return}tenta()};s.onpointercancel=()=>{a=b=pre=null;des()};
+    clearInterval(rel);rel=cada(()=>{if(e.a.length<e.ps.length&&!document.hidden){e.t++;lista()}},1000);lista();des()}
+  e&&e.a.length&&e.a.length<e.ps.length?joga():abre()}});

@@ -1,0 +1,23 @@
+/* ---------- Maré ---------- */
+jogo('mare',{nome:'Maré',desc:'Acerte antes que o mar leve o castelo',cor:'#5fd3cd',
+ regras:['Descubra a palavra letra por letra. Cada erro faz a maré subir e derruba um pedaço do castelo. Com 6 erros, ele vai embora.','Em “Desafiar alguém”, uma pessoa escreve a palavra secreta e passa o celular para outra adivinhar.'],
+ jogar(r){const NIVEL=[0,16,32,50,70,92,150];let tema=ler('marT','Tudo');
+  const abre=()=>menu(r,'mare',[opcoes('Assunto',['Tudo',...Object.keys(FORCA)].map(x=>[x,x]),tema,v=>gravar('marT',tema=v)),h('div',{style:'margin-bottom:14px'},bt('Desafiar alguém',desafio,'largo'))],()=>nova());
+  function desafio(){const i=h('input',{maxLength:24,placeholder:'Palavra secreta','aria-label':'Palavra secreta',autocomplete:'off'}),d=h('input',{maxLength:30,placeholder:'Dica','aria-label':'Dica',autocomplete:'off'}),av=h('p',{className:'aviso','aria-live':'polite'});
+    r.replaceChildren(h('div',{className:'nomes',style:'grid-template-columns:1fr'},i,d),av,bt('Pronto, passar o celular',()=>{const p=i.value.trim();if(sem(p).replace(/[^A-Z]/g,'').length<3||/[^A-Z' -]/.test(sem(p))){av.textContent='Escreva uma palavra com pelo menos 3 letras.';return}
+      r.replaceChildren(h('div',{className:'carta'},h('p',null,'Palavra guardada'),h('strong',null,'Passe o celular')),h('div',{className:'lin'},bt('Começar',()=>nova([d.value.trim()||'sem dica',p]),'forte largo')))},'forte largo'));i.focus()}
+  function nova(dado){const[c,p]=dado||(tema==='Tudo'?tirar('forca',FORCAS):[tema,tirar('forca'+tema,FORCA[tema])]);const u=new Set();let er=0;
+    const av=h('p',{className:'aviso','aria-live':'polite'}),lac=h('div',{className:'lac'}),tec=h('div',{className:'tec'});
+    const onda='q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0';
+    const cena=h('div',{html:`<svg class="cena" viewBox="0 0 400 200" role="img" aria-label="Castelo de areia com a maré subindo"><circle cx="346" cy="40" r="22" fill="#ffcb3d"/><path d="M60 40q4-10 14-6 8-10 18 0 12-2 10 8H60zM280 74q4-8 12-4 8-8 16 0 8 0 8 6h-36z" fill="#fff"/><path d="M0 176h400v24H0z" fill="#e9c88d"/><g data-e="5"><path d="M130 100h140v80H130zM164 88h14v14h-14zM193 88h14v14h-14zM222 88h14v14h-14z" fill="#d9a04a"/><path d="M130 128h140M130 154h140" stroke="#b97f2c" stroke-width="2"/><path d="M184 180v-28a16 16 0 0132 0v28z" fill="#7a4d14"/></g><g data-e="3" fill="#c98d36"><path d="M112 70h44v110h-44zM112 58h10v14h-10zM129 58h10v14h-10zM146 58h10v14h-10z"/><path d="M129 92h10v18h-10z" fill="#7a4d14"/></g><g data-e="4" fill="#c98d36"><path d="M244 70h44v110h-44zM244 58h10v14h-10zM261 58h10v14h-10zM278 58h10v14h-10z"/><path d="M261 92h10v18h-10z" fill="#7a4d14"/></g><g data-e="2"><path d="M200 92V32" stroke="#10243e" stroke-width="4"/><path d="M202 33l36 12-36 12z" fill="#d23a2e"/></g><g class="mar1"><path d="M-40 196${onda}v240H-40z" fill="#5fd3cd"/></g><g class="mar"><path d="M-20 203${onda}v240H-20z" fill="#0a7f93" opacity=".92"/></g></svg>`});
+    r.replaceChildren(cena,av,lac,tec);
+    const alvo=[...new Set(sem(p).replace(/[^A-Z]/g,''))],venceu=()=>alvo.every(l=>u.has(l));
+    function joga(k){if(u.has(k)||er>=6||venceu())return;u.add(k);if(alvo.includes(k))som.certo();else{er++;som.agua();vibra(60)}
+      const seq=ler('marS',{a:0,m:0});if(venceu()){if(!dado){seq.a++;seq.m=Math.max(seq.m,seq.a);gravar('marS',seq)}festa()}else if(er>=6){if(!dado){seq.a=0;gravar('marS',seq)}som.perdeu()}des()}
+    function des(){const g=venceu(),fim=g||er>=6,s=ler('marS',{a:0,m:0});cena.querySelector('.mar').style.transform=`translateY(${-NIVEL[er]}px)`;cena.querySelector('.mar1').style.transform=`translateY(${-NIVEL[er]*1.03}px)`;
+      cena.querySelectorAll('[data-e]').forEach(x=>{const e=+x.dataset.e;x.style.transform=er>=e?(e===2?'translate(30px,120px)':e===5?'translateY(34px)':'translateY(62px)'):''});
+      av.textContent=g?`Castelo salvo!${dado?'':` ${plural(s.a,'seguido','seguidos')}, recorde ${s.m}.`}`:er>=6?'A maré levou o castelo.':`${c[0].toUpperCase()+c.slice(1)}. ${6-er===1?'Só mais 1 erro!':`Restam ${6-er} erros`}`;
+      lac.replaceChildren(...p.split(' ').map(w=>h('div',null,[...w].map(x=>{const l=/[A-Z]/.test(sem(x)),v=!l||u.has(sem(x));return h('span',{className:(l?'':'s ')+(!v&&fim?'erro':'')},v||fim?x.toUpperCase():'\u00a0')}))));
+      tec.replaceChildren(...(fim?[h('div',{className:'lin dois',style:'display:flex'},bt('Outra palavra',()=>dado?desafio():nova(),'forte'),bt('Mudar assunto',abre))]:FILAS.map(f=>h('div',null,[...f].map(l=>h('button',{disabled:u.has(l),className:u.has(l)?(alvo.includes(l)?'c2':'c0'):'',on:()=>joga(l)},l))))))}
+    r._joga=joga;des()}
+  tecla(e=>{const k=sem(e.key);if(/^[A-Z]$/.test(k)&&r.querySelector('.cena'))r._joga(k)});abre()}});
